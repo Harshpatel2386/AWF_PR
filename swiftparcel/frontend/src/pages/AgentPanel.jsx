@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react';
+import { apiRequest } from '../api';
+import { useAuth } from '../context/AuthContext';
+
+export default function AgentPanel() {
+  const { token } = useAuth(); const [hubs, setHubs] = useState([]); const [loading, setLoading] = useState(true); const [message, setMessage] = useState('');
+  useEffect(() => { apiRequest('/hubs').then(data => setHubs(data.hubs)).catch(err => setMessage(err.message)).finally(() => setLoading(false)); }, []);
+  async function toggleHub(id) { try { const data = await apiRequest(`/hubs/${id}`, { method: 'PATCH' }, token); setHubs(old => old.map(h => h._id === id ? data.hub : h)); setMessage('Hub status updated. Cache was invalidated.'); } catch (err) { setMessage(err.message); } }
+  return <main className="page-wrap"><div className="page-heading"><div><span className="eyebrow">OPERATIONS</span><h1>Agent panel</h1><p>Manage hub availability and delivery operations.</p></div><div className="heading-icon">⌁</div></div><section className="panel"><div className="list-toolbar"><div><h2>Hub operations</h2><span className="muted">Toggle a hub's operational status</span></div><span className="status-pill blue">AGENT ACCESS</span></div>{loading ? <p>Loading hubs…</p> : <div className="hub-list">{hubs.map(h => <div className="hub-row" key={h._id}><div><strong>{h.name}</strong><span>{h.city} · {h.pincode}</span></div><div><span className={`status-pill ${h.isOperational ? 'green' : 'grey'}`}>{h.isOperational ? 'Operational' : 'Offline'}</span><button className="small-button" onClick={() => toggleHub(h._id)}>Toggle</button></div></div>)}</div>}{message && <p className="success-message">{message}</p>}</section><section className="panel agent-placeholder"><span className="eyebrow">PARCEL STATUS UPDATES</span><h2>Delivery status workspace</h2><p className="muted">The agent parcel status update workflow is available through PATCH /api/v1/parcels/:id/status. This panel is ready for operational extensions.</p></section></main>;
+}

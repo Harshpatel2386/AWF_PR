@@ -1,0 +1,23 @@
+{
+  "info": {
+    "name": "SwiftParcel Set A API",
+    "description": "Basic exam testing requests. Set baseUrl, token, hubId and parcelId in collection variables before use.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/health"}},
+    {"name":"Register customer","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\": \"Demo Customer\",\n  \"email\": \"demo@example.com\",\n  \"password\": \"Demo@123\",\n  \"phone\": \"9876543210\"\n}"},"url":"{{baseUrl}}/auth/register"}},
+    {"name":"Login customer","event":[{"listen":"test","script":{"exec":["if (pm.response.code === 200) { pm.collectionVariables.set('token', pm.response.json().token); }"]}}],"request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"email\": \"demo@example.com\",\n  \"password\": \"Demo@123\"\n}"},"url":"{{baseUrl}}/auth/login"}},
+    {"name":"List hubs (check X-Cache)","request":{"method":"GET","url":"{{baseUrl}}/hubs"}},
+    {"name":"Book parcel","event":[{"listen":"test","script":{"exec":["if (pm.response.code === 201) { pm.collectionVariables.set('parcelId', pm.response.json().parcel._id); }"]}}],"request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"body":{"mode":"raw","raw":"{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Mumbai\",\n  \"weightKg\": 2,\n  \"serviceType\": \"express\",\n  \"charge\": 1\n}"},"url":"{{baseUrl}}/parcels"}},
+    {"name":"My parcels","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/parcels/my"}},
+    {"name":"Cancel parcel","request":{"method":"PATCH","header":[{"key":"Authorization","value":"Bearer {{token}}"}],"url":"{{baseUrl}}/parcels/{{parcelId}}/cancel"}},
+    {"name":"Invalid weight (expect 400)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"},{"key":"Authorization","value":"Bearer {{token}}"}],"body":{"mode":"raw","raw":"{\n  \"originHubId\": \"{{hubId}}\",\n  \"destinationCity\": \"Mumbai\",\n  \"weightKg\": \"heavy\",\n  \"serviceType\": \"standard\"\n}"},"url":"{{baseUrl}}/parcels"}}
+  ],
+  "variable": [
+    {"key":"baseUrl","value":"http://localhost:5000/api/v1"},
+    {"key":"token","value":""},
+    {"key":"hubId","value":""},
+    {"key":"parcelId","value":""}
+  ]
+}
